@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园里的亲密关系</title>
+  <style>
+    :root {
+      --paper: #f7f5ef;
+      --ink: #24221f;
+      --soft-ink: #403d37;
+      --muted: #746f66;
+      --line: #d8d0c1;
+      --white: #fffdf8;
+      --olive: #66715a;
+      --brick: #9a5147;
+      --deep: #283234;
+      --mist: #e8ece4;
+      --warm: #eee5d6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(115deg, rgba(232, 236, 228, 0.72) 0%, rgba(232, 236, 228, 0) 34%),
+        linear-gradient(245deg, rgba(238, 229, 214, 0.78) 0%, rgba(238, 229, 214, 0) 38%),
+        linear-gradient(180deg, #f8f6ef 0%, #f3efe5 46%, #eef0e8 100%);
+      background-attachment: fixed;
+      font-family: "Noto Serif SC", "Songti SC", "SimSun", serif;
+      line-height: 1.84;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      opacity: 0.22;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0.48'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -3;
+      pointer-events: none;
+      background:
+        linear-gradient(90deg, rgba(102, 113, 90, 0.12), transparent 28%, transparent 72%, rgba(154, 81, 71, 0.10)),
+        repeating-linear-gradient(90deg, rgba(40, 50, 52, 0.035) 0 1px, transparent 1px 120px);
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      overflow: hidden;
+    }
+
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 30;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--brick), var(--olive));
+      transform-origin: left center;
+    }
+
+    .hero {
+      position: relative;
+      min-height: 92vh;
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(360px, 0.96fr);
+      gap: 4vw;
+      align-items: center;
+      padding: 48px min(6vw, 84px) 38px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        linear-gradient(180deg, rgba(255, 253, 248, 0.76), rgba(255, 253, 248, 0.36) 58%, rgba(247, 245, 239, 0)),
+        linear-gradient(90deg, rgba(255, 253, 248, 0.82), rgba(255, 253, 248, 0.20));
+    }
+
+    .hero-copy {
+      max-width: 720px;
+    }
+
+    .kicker {
+      margin: 0 0 18px;
+      color: var(--brick);
+      font: 13px/1.6 "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(42px, 7vw, 92px);
+      line-height: 1.06;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      max-width: 650px;
+      margin: 26px 0 0;
+      color: var(--soft-ink);
+      font-size: clamp(17px, 2vw, 22px);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin: 34px 0 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font: 13px/1.6 "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 0.78fr 1.22fr;
+      grid-template-rows: 220px 320px;
+      gap: 12px;
+      min-height: 560px;
+    }
+
+    figure {
+      margin: 0;
+    }
+
+    .photo {
+      position: relative;
+      overflow: hidden;
+      background: #ddd4c5;
+      box-shadow: 0 18px 50px rgba(35, 31, 26, 0.08);
+    }
+
+    .photo img {
+      transform: scale(1.012);
+      transition: transform 900ms ease, filter 900ms ease;
+    }
+
+    .photo:hover img {
+      transform: scale(1.045);
+      filter: saturate(1.04) contrast(1.03);
+    }
+
+    .photo.large {
+      grid-row: 1 / span 2;
+    }
+
+    figcaption {
+      color: var(--muted);
+      font: 13px/1.7 "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .hero-grid figcaption,
+    .diptych figcaption,
+    .wide-image figcaption {
+      margin-top: 10px;
+    }
+
+    .hero-grid .photo figcaption {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      margin: 0;
+      padding: 4px 8px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.42);
+      line-height: 1.3;
+    }
+
+    .nav-strip {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px min(6vw, 84px);
+      background: rgba(248, 246, 239, 0.88);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(16px);
+      font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .nav-strip a {
+      flex: 0 0 auto;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      font-size: 13px;
+      transition: background 260ms ease, color 260ms ease, border-color 260ms ease;
+    }
+
+    .nav-strip a.is-active {
+      color: #fff;
+      background: var(--deep);
+      border-color: var(--deep);
+    }
+
+    .section {
+      padding: 76px min(6vw, 84px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section:nth-of-type(odd) {
+      background:
+        linear-gradient(180deg, rgba(255, 253, 248, 0.38), rgba(255, 253, 248, 0.10)),
+        linear-gradient(105deg, rgba(102, 113, 90, 0.09), transparent 42%);
+    }
+
+    .section:nth-of-type(even) {
+      background:
+        linear-gradient(180deg, rgba(255, 253, 248, 0.16), rgba(255, 253, 248, 0.42)),
+        linear-gradient(255deg, rgba(154, 81, 71, 0.075), transparent 44%);
+    }
+
+    .section-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+    }
+
+    .article {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    h2 {
+      margin: 0 0 24px;
+      font-size: clamp(28px, 4vw, 48px);
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      margin: 0 0 18px;
+      color: var(--ink);
+      font-size: clamp(24px, 3.1vw, 38px);
+      line-height: 1.28;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .article p {
+      color: #36322d;
+      font-size: 18px;
+    }
+
+    .article p + p {
+      margin-top: 18px;
+    }
+
+    .lead {
+      color: #302d28;
+      font-size: clamp(19px, 2.2vw, 24px);
+      line-height: 1.75;
+    }
+
+    .aside-note {
+      margin: 28px 0 0;
+      padding-left: 18px;
+      border-left: 3px solid var(--olive);
+      color: var(--muted);
+      font: 14px/1.8 "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .image-flow {
+      margin: 44px auto;
+      padding: 14px;
+      background: rgba(255, 253, 248, 0.46);
+      border: 1px solid rgba(216, 208, 193, 0.72);
+      box-shadow: 0 22px 70px rgba(49, 42, 35, 0.08);
+      backdrop-filter: blur(4px);
+    }
+
+    .wide-image {
+      max-width: 900px;
+    }
+
+    .wide-image .photo {
+      aspect-ratio: 4 / 3;
+    }
+
+    .diptych {
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: end;
+    }
+
+    .diptych.reverse {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .diptych .photo {
+      aspect-ratio: 4 / 3;
+    }
+
+    .diptych .portrait {
+      aspect-ratio: 4 / 3;
+    }
+
+    .caption-block {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font: 13px/1.75 "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity 800ms ease, transform 800ms ease;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .photo img,
+      .reveal {
+        transition: none;
+      }
+
+      .photo:hover img {
+        transform: scale(1.012);
+      }
+    }
+
+    .chapter {
+      display: grid;
+      grid-template-columns: minmax(220px, 0.36fr) minmax(0, 0.64fr);
+      gap: 50px;
+      align-items: start;
+    }
+
+    .chapter-label {
+      position: sticky;
+      top: 72px;
+    }
+
+    .chapter-label .num {
+      display: block;
+      margin-bottom: 14px;
+      color: var(--brick);
+      font: 13px/1.5 "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    .quote-band {
+      background:
+        linear-gradient(135deg, rgba(23, 31, 33, 0.98), rgba(43, 54, 54, 0.96)),
+        var(--deep);
+      color: #fffaf0;
+    }
+
+    .quote-band .section-inner {
+      max-width: 900px;
+      padding: clamp(28px, 5vw, 54px);
+      border: 1px solid rgba(255, 250, 240, 0.28);
+      background: rgba(0, 0, 0, 0.18);
+      box-shadow: 0 24px 70px rgba(16, 20, 20, 0.22);
+    }
+
+    blockquote {
+      margin: 0;
+      font-size: clamp(24px, 3.4vw, 42px);
+      line-height: 1.55;
+      font-weight: 500;
+      color: #fffaf0;
+      text-shadow: 0 1px 18px rgba(0, 0, 0, 0.34);
+    }
+
+    .closing {
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .closing p {
+      color: #35312b;
+      font-size: 18px;
+    }
+
+    .closing p + p {
+      margin-top: 18px;
+    }
+
+    .footer {
+      padding: 40px min(6vw, 84px) 56px;
+      color: var(--muted);
+      font: 13px/1.7 "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    }
+
+    @media (max-width: 860px) {
+      .hero,
+      .chapter,
+      .diptych,
+      .diptych.reverse {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 34px;
+      }
+
+      .hero-grid {
+        min-height: auto;
+        grid-template-rows: 240px 210px;
+      }
+
+      .chapter-label {
+        position: static;
+      }
+
+      .wide-image .photo,
+      .diptych .photo,
+      .diptych .portrait {
+        aspect-ratio: 4 / 3;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .section {
+        padding-top: 54px;
+        padding-bottom: 54px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(3, 220px);
+      }
+
+      .photo.large {
+        grid-row: auto;
+      }
+
+      .article p,
+      .closing p {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <main class="page">
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="kicker">影像叙事 / 校园公共生活观察</p>
+        <h1>校园里的<br>亲密关系</h1>
+        <p class="subtitle">通过观察校园中的情侣现象，探讨中国大学这一特殊生活环境下形成的“公共空间中的亲密关系”，以及它背后所反映的社会文化特点。</p>
+        <ul class="meta">
+          <li>主题：大学公共空间中的恋爱文化</li>
+          <li>形式：纪实摄影与影像评论</li>
+          <li>素材：10 张校园日常影像</li>
+        </ul>
+      </div>
+      <div class="hero-grid" aria-label="校园情侣公共空间摄影拼贴">
+        <figure class="photo large">
+          <img src="10.jpg" alt="湖边长椅上的校园情侣">
+          <figcaption>湖边 / 长椅 / 停留</figcaption>
+        </figure>
+        <figure class="photo">
+          <img src="3.jpg" alt="公共学习区中一起学习的情侣">
+          <figcaption>学习区 / 并坐</figcaption>
+        </figure>
+        <figure class="photo">
+          <img src="4.jpg" alt="校园道路上的情侣背影">
+          <figcaption>校道 / 同行</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <nav class="nav-strip" aria-label="文章导航">
+      <a href="#intro">开篇观察</a>
+      <a href="#study">学习与食堂</a>
+      <a href="#moving">流动空间</a>
+      <a href="#staying">停留空间</a>
+      <a href="#culture">文化意味</a>
+    </nav>
+
+    <section class="section" id="intro">
+      <div class="article">
+        <p class="kicker">一、从一张桌子开始</p>
+        <h2>在校园里，爱情常常坐在桌子的另一边。</h2>
+        <p class="lead">午后的公共学习区很安静。有人伏案写题，有人盯着电脑屏幕，也有人把身体稍稍倾向身旁的人，在翻页、低声交谈和短暂停顿之间，共享一段不被命名的时间。</p>
+        <p>这些场景并不罕见。长廊、食堂、图书馆、自习室、湖边长椅，情侣的身影散落在校园的日常动线中。它们没有戏剧性的告白，也没有刻意摆出的亲密姿态，却构成了一种稳定的校园景观：大学生的恋爱关系，正通过公共空间被看见。</p>
+        <p>这组照片想观察的，正是这种被日常遮蔽的现象。恋爱似乎属于私人情感，但在中国大学的生活环境里，亲密关系往往并不只停留在私人领域。宿舍有管理边界，教室和图书馆有学习秩序，校园道路承担通行功能，食堂和长廊服务于公共生活。情侣在这些空间中的相处方式，既是个人情感的表达，也是对校园空间规则的一种适应。</p>
+      </div>
+
+      <figure class="image-flow diptych section-inner">
+        <div>
+          <div class="photo"><img src="2.jpg" alt="靠窗学习区中并坐的两位学生"></div>
+          <figcaption>靠窗的位置让画面同时具有公共性和距离感。两个人并坐在学习区里，亲密关系并不以夸张姿态出现，而是隐藏在共同使用空间的方式中。</figcaption>
+        </div>
+        <div>
+          <div class="photo"><img src="3.jpg" alt="公共学习区里并坐学习的情侣"></div>
+          <figcaption>公共学习区并不只提供学习位置，也在无形中提供了共同停留的机会。画面中的桌面、椅子和玻璃墙，让亲密关系被放置在校园秩序之中，而不是被抽离成单独的情感特写。</figcaption>
+        </div>
+      </figure>
+
+      <div class="article">
+        <p>因此，摄影的重点并不是简单地“拍情侣”，而是观察亲密关系如何进入公共空间，又如何被公共空间塑造。镜头保留了桌椅、窗户、道路、车辆、湖水和黑板，是因为这些环境本身也在参与叙事。它们解释了为什么两个人会出现在这里，也解释了他们的亲密为什么以这种方式呈现。</p>
+        <p class="aside-note">从这个意义上说，校园里的情侣现象不只是青春恋爱的浪漫片段，也是一种社会文化现象：它显示出大学生如何在制度化、集体化的校园生活中寻找私人关系的位置。</p>
+      </div>
+    </section>
+
+    <section class="section" id="study">
+      <div class="section-inner chapter">
+        <div class="chapter-label">
+          <span class="num">二、学习与生活空间</span>
+          <h3>亲密关系并没有离开校园秩序，而是贴着它生长。</h3>
+        </div>
+        <div class="article">
+          <p>在校园中，教室、自习室、公共学习区和食堂都是最常见的相处地点。它们原本被赋予明确功能：学习、听课、备考、吃饭、短暂休息。但在真实的日常里，这些空间并不总是只有单一用途。情侣可以在同一张桌子前写作业，也可以在食堂的公共座位上靠近交谈；他们看似仍然处在校园秩序之中，却已经把功能空间转化为共同生活的一部分。</p>
+          <p>这种转化很细微。它不一定表现为强烈的身体接触，更多时候只是并坐、等待、低声交流，或者在一段沉默中共享时间。亲密关系在这里并不挑战公共秩序，而是尽量和公共秩序保持一致：声音放低，动作收敛，距离控制在“不打扰他人”的范围内。</p>
+        </div>
+      </div>
+
+      <figure class="image-flow diptych section-inner">
+        <div>
+          <div class="photo"><img src="5.jpg" alt="食堂公共座位中并坐的情侣"></div>
+          <figcaption>在食堂里，两个人的关系被餐桌、椅背和周围用餐的人包围着。亲密不是脱离集体生活的存在，而是在公共生活的间隙中寻找位置。</figcaption>
+        </div>
+        <div>
+          <div class="photo"><img src="9.jpg" alt="阶梯教室后排的情侣"></div>
+          <figcaption>阶梯教室后排的画面保留了空座、讲台和黑板，强调情侣并非画面中唯一的意义来源。空间的功能越明确，亲密关系的出现就越能显示出大学生活的复合性。</figcaption>
+        </div>
+      </figure>
+
+      <div class="article">
+        <p>这也反映出一种具有中国大学特点的生活结构。大学生的学习、住宿、吃饭、社交都集中在校园内部，生活半径相对稳定，公共空间承担了大量私人生活无法完全容纳的内容。恋爱关系并不总能找到完全独立的私人场所，于是教室的一角、自习室的一排座位、食堂的一张公共桌，都可能成为亲密关系暂时安放的地方。</p>
+      </div>
+    </section>
+
+    <section class="section" id="moving">
+      <div class="section-inner chapter">
+        <div class="chapter-label">
+          <span class="num">三、流动空间</span>
+          <h3>校道、长廊和单车旁，记录的是关系如何穿过校园。</h3>
+        </div>
+        <div class="article">
+          <p>如果说学习空间提供了并坐的机会，那么校园道路和长廊则提供了同行的场景。它们本来是流动空间，人们从宿舍走向教学楼，从食堂走向图书馆，从一节课走向另一节课。情侣出现在这些动线中，使通行本身带上了关系的意味。</p>
+          <p>同行是一种很日常的亲密。它不一定需要语言，也不一定需要明确的目的地。两个人在路上保持相似的步伐，在人群里短暂形成一个小的共同体。这种共同体很快会被下一个路口、下一栋楼或下一节课打散，但正因为短暂，它才更接近大学生日常恋爱的真实状态。</p>
+        </div>
+      </div>
+
+      <figure class="image-flow diptych reverse section-inner">
+        <div>
+          <div class="photo"><img src="4.jpg" alt="校园道路上的情侣背影"></div>
+          <figcaption>道路中的背影没有把人物从人群中完全分离出来。情侣只是校园流动的一部分，却因为并肩而显得有了方向。</figcaption>
+        </div>
+        <div>
+          <div class="photo portrait"><img src="6.jpg" alt="共享单车旁亲密交流的学生"></div>
+          <figcaption>共享单车旁的短暂停留，把原本用于换乘和通行的地点变成了交流的间隙。公共设施也因此进入了亲密关系的现场。</figcaption>
+        </div>
+      </figure>
+
+      <div class="article">
+        <p>这些画面让我们看到，亲密关系并不是只在“适合约会”的地点出现。它可以发生在等待取车时、穿过人群时、走向下一栋教学楼时。校园公共空间的开放性，使恋爱关系能够不断被看见；而这种可见性，又让恋爱成为大学公共文化的一部分。</p>
+      </div>
+    </section>
+
+    <section class="section" id="staying">
+      <div class="section-inner chapter">
+        <div class="chapter-label">
+          <span class="num">四、停留空间</span>
+          <h3>湖边长椅像是校园里最温和的边界。</h3>
+        </div>
+        <div class="article">
+          <p>与教室和道路相比，湖边、树下、长椅这类空间的功能更松动。它们允许人们停下来，也允许人们把时间拉长。情侣在这里的姿态往往更放松：并排坐着、望向水面、靠得更近，或者只是共同保持沉默。</p>
+          <p>这些空间并不真正私人，却提供了一种近似私人的氛围。树荫、湖面和长椅构成了视觉上的遮蔽，也让周围人的目光变得不那么直接。亲密关系在这里获得了较高的容纳度：它仍处在公共环境中，却可以暂时降低公共生活的压力。</p>
+        </div>
+      </div>
+
+      <figure class="image-flow wide-image section-inner">
+        <div class="photo"><img src="8.jpg" alt="湖边相依的情侣背影"></div>
+        <figcaption>湖边的画面没有呈现正面表情，而是以背影、树枝和水面组织空间。观者看到的不是某一段具体恋情，而是一种在校园中反复出现的相处方式。</figcaption>
+      </figure>
+
+      <figure class="image-flow diptych section-inner">
+        <div>
+          <div class="photo"><img src="7.jpg" alt="湖边长椅上的情侣背影"></div>
+          <figcaption>长椅把两个人固定在同一个观看方向里，湖水则延长了画面的时间感。</figcaption>
+        </div>
+        <div>
+          <div class="photo"><img src="10.jpg" alt="树下湖边长椅上的情侣"></div>
+          <figcaption>远一点的视角让环境占据更大比例，亲密关系成为校园风景的一部分，而不是唯一的焦点。</figcaption>
+        </div>
+      </figure>
+    </section>
+
+    <section class="section quote-band">
+      <div class="section-inner">
+        <blockquote>如果说校园公共空间规定了我们在哪里学习、通行和休息，那么亲密关系则悄悄补写了另一张地图：哪里可以并肩，哪里可以等待，哪里可以短暂地只属于两个人。</blockquote>
+      </div>
+    </section>
+
+    <section class="section" id="culture">
+      <div class="closing">
+        <p class="kicker">五、回到社会文化现象</p>
+        <h2>公共空间中的亲密关系，是大学生活结构的一面镜子。</h2>
+        <p>从这些照片中可以看到，校园情侣的相处方式并不是偶然散落的私人片段，而是与中国大学的空间结构、管理制度和集体生活方式密切相关。大学校园往往同时承担学习、住宿、消费、休闲和社交功能，学生在其中度过高度集中的日常生活。也正因为生活被集中在校园内部，亲密关系才会频繁进入那些原本属于公共生活的地点。</p>
+        <p>这种现象反映出大学生在私人情感和公共秩序之间的调适。一方面，恋爱关系需要陪伴、停留和表达；另一方面，校园空间又要求克制、共享和不打扰。于是我们看到的亲密常常是含蓄的、低声的、嵌入环境的：它不脱离学习，也不脱离通行和集体生活，而是在这些秩序之间寻找自己的位置。</p>
+        <p>摄影在这里承担的是观察而不是评判。镜头记录下情侣在公共空间中的并坐、同行、等待和停留，也记录下他们身边的桌椅、道路、单车、黑板和湖水。正是这些环境让亲密关系具有了社会文化意义：它提醒我们，爱情并不只是个人情感，也会被生活环境塑造，并反过来改变我们观看校园日常的方式。</p>
+        <p>当我们重新看向这些平时容易忽略的角落，看到的不只是“情侣很多”这样简单的现象，而是一种关于年轻人如何生活、如何相处、如何在集体空间中保存私人关系的校园文化。</p>
+      </div>
+
+      <figure class="image-flow wide-image section-inner">
+        <div class="photo"><img src="1.jpg" alt="窗边桌旁交谈的两位学生"></div>
+        <figcaption>文章最终回到普通的日常场景：一张桌子、两个人、窗外的校园。亲密关系之所以值得被拍摄，正是因为它常常隐藏在这样平常的公共生活之中。</figcaption>
+      </figure>
+    </section>
+
+    <footer class="footer">
+      <p>摄影专题《校园里的亲密关系》：以校园情侣日常为观察入口，讨论中国大学公共空间中的亲密关系及其社会文化特点。</p>
+    </footer>
+  </main>
+  <script>
+    const progress = document.querySelector(".scroll-progress");
+    const navLinks = [...document.querySelectorAll(".nav-strip a")];
+    const sections = navLinks
+      .map((link) => document.querySelector(link.getAttribute("href")))
+      .filter(Boolean);
+
+    document.querySelectorAll(".section, .image-flow, .chapter, .closing").forEach((el) => {
+      el.classList.add("reveal");
+    });
+
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+      if (!visible) return;
+
+      navLinks.forEach((link) => {
+        link.classList.toggle("is-active", link.getAttribute("href") === `#${visible.target.id}`);
+      });
+    }, { rootMargin: "-35% 0px -55% 0px", threshold: [0.01, 0.2, 0.6] });
+
+    sections.forEach((section) => sectionObserver.observe(section));
+
+    const updateProgress = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? window.scrollY / max : 0;
+      progress.style.width = `${Math.min(1, Math.max(0, ratio)) * 100}%`;
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+  </script>
+</body>
+</html>
